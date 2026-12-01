@@ -13,11 +13,9 @@ This project is being developed as a term project for the Information Technologi
 * **Back-end Dependancy and JVM:** Maven
 * **Caching:** Redis
 * **Containeriastion:** Docker
-* **Product Search:** Elasticsearch
 * **Environments for all projects:** development, production, local
 * **ORM:** Hybernate with Spring JPA
 * **Database:** Oracle
-* **Server Management:** Kubernates
 * **Deployment:** GitHub Actions
 * **Front-end Test Tools:** Selenium
 * **Back-end Test Tools:** Unit Test, Postman
