@@ -73,13 +73,6 @@ export const shopApi = {
   },
 }
 
-export const searchApi = {
-  products: (params) => apiClients.shop.get('/api/shop/search/products', { params }).then(body),
-  suggest: (params) => apiClients.shop.get('/api/shop/search/suggest', { params }).then(body),
-  startReindex: () => apiClients.shop.post('/api/shop/search/reindex').then(body),
-  reindexStatus: () => apiClients.shop.get('/api/shop/search/reindex').then(body),
-}
-
 export const segmentationApi = {
   segments: () => apiClients.segmentation.get('/api/segmentation/segments').then(body),
   rfmGrid: () => apiClients.segmentation.get('/api/segmentation/rfm-grid').then(body),

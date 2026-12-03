@@ -41,11 +41,10 @@ test('an analyst sees every console page except the personnel accounts, and the 
     '/etl',
     '/segments',
     '/analytics/sales',
-    '/analytics/search',
   ])
 })
 
 test('a viewer may open only the analytics pages', () => {
   const visible = NAV_ITEMS.filter((item) => hasAnyRole(['VIEWER'], item.roles)).map((item) => item.path)
-  expect(visible).toEqual(['/analytics/sales', '/analytics/search'])
+  expect(visible).toEqual(['/analytics/sales'])
 })

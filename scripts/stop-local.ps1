@@ -16,7 +16,7 @@ Get-CimInstance Win32_Process | Where-Object {
 
 if ($Infrastructure) {
     Push-Location $root
-    docker compose stop oracle-db redis elasticsearch
+    docker compose stop oracle-db redis
     Pop-Location
 }
 Write-Host 'Stopped.'

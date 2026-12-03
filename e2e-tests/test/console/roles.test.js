@@ -14,7 +14,7 @@ const { uniqueName } = require('../../support/testData')
 const { textOf, waitForVisible, waitForUrl } = require('../../support/waits')
 
 const PASSWORD = 'E2e-Pass-2026'
-const ANALYTICS_LABELS = ['Sales overview', 'Product search']
+const ANALYTICS_LABELS = ['Sales overview']
 
 describe('Role restrictions', function () {
   const accounts = {
@@ -53,7 +53,7 @@ describe('Role restrictions', function () {
       const labels = await new AppShell(driver).sidebarLabels()
       assert.ok(!labels.includes('Users'), `sidebar: ${labels.join(', ')}`)
       assert.ok(labels.includes('Customers') && labels.includes('ETL Runs'), 'analyst pages are listed')
-      assert.ok(labels.includes('Sales overview') && labels.includes('Product search'), 'analytics pages are listed')
+      assert.ok(labels.includes('Sales overview'), 'analytics pages are listed')
     })
 
     it('does not open the Users page by its address', async function () {

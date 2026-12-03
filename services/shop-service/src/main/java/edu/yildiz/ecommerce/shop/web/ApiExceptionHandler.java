@@ -2,7 +2,6 @@ package edu.yildiz.ecommerce.shop.web;
 
 import java.util.stream.Collectors;
 
-import edu.yildiz.ecommerce.shop.search.SearchUnavailableException;
 import edu.yildiz.ecommerce.shop.service.ConflictException;
 import edu.yildiz.ecommerce.shop.service.NotFoundException;
 import org.springframework.http.HttpStatus;
@@ -49,11 +48,5 @@ public class ApiExceptionHandler {
     public ProblemDetail invalidParameter(MethodArgumentTypeMismatchException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
                 "Invalid value for parameter " + e.getName());
-    }
-
-    @ExceptionHandler(SearchUnavailableException.class)
-    public ProblemDetail searchUnavailable() {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE,
-                "The search service is unavailable");
     }
 }

@@ -16,7 +16,6 @@ test('the sidebar lists the pages in the agreed order', () => {
     '/segments',
     '/users',
     '/analytics/sales',
-    '/analytics/search',
   ])
 })
 
@@ -31,7 +30,6 @@ test('only administrators may open the personnel accounts, and both console role
 
 test('the analytics pages are open to every role that may sign in', () => {
   expect(allowedRolesFor('/analytics/sales')).toEqual(PAGE_ROLES)
-  expect(allowedRolesFor('/analytics/search')).toEqual(PAGE_ROLES)
 })
 
 test('an analyst sees the shop pages and no personnel accounts entry', () => {
@@ -46,7 +44,7 @@ test('a viewer sees only the analytics group, under its heading', () => {
   renderWithProviders(<Sidebar />, { user: VIEWER_USER })
 
   const labels = screen.getAllByRole('link').map((link) => link.textContent)
-  expect(labels).toEqual(['Sales overview', 'Product search'])
+  expect(labels).toEqual(['Sales overview'])
   expect(screen.getByRole('heading', { name: 'Analytics' })).toBeInTheDocument()
 })
 
@@ -64,6 +62,5 @@ test('an administrator sees every entry in the agreed labels', () => {
     'Segments',
     'Users',
     'Sales overview',
-    'Product search',
   ])
 })

@@ -18,7 +18,6 @@ const PAGES = [
   { label: 'Segments', path: '/segments', title: 'Customer segments' },
   { label: 'Users', path: '/users', title: 'Personnel accounts' },
   { label: 'Sales overview', path: '/analytics/sales', title: 'Sales overview' },
-  { label: 'Product search', path: '/analytics/search', title: 'Product search' },
 ]
 
 /**

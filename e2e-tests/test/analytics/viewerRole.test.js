@@ -4,9 +4,9 @@ const { By } = require('selenium-webdriver')
 const { createDriver, closeDriver } = require('../../support/driver')
 const { createUser, deleteUserIfPresent } = require('../../support/authApi')
 const { signIn } = require('../../pages/SignInFlow')
-const { SalesOverviewPage, ProductSearchPage } = require('../../pages/AnalyticsPages')
+const { SalesOverviewPage } = require('../../pages/AnalyticsPages')
 const { uniqueName } = require('../../support/testData')
-const { waitForVisible, textOf } = require('../../support/waits')
+const { waitForVisible } = require('../../support/waits')
 
 const PASSWORD = 'E2e-Pass-2026'
 
@@ -41,13 +41,8 @@ describe('VIEWER role on the analytics pages', function () {
   it('lists only the analytics pages in the navigation for a viewer', async function () {
     const links = await viewerDriver.findElements(By.xpath("//nav[contains(@class,'sidebar')]//a"))
     const labels = await Promise.all(links.map((link) => link.getText()))
-    assert.deepEqual(labels, ['Sales overview', 'Product search'])
+    assert.deepEqual(labels, ['Sales overview'])
     await waitForVisible(viewerDriver, By.css('.navbar-username'))
   })
 
-  it('opens the product search page', async function () {
-    const search = new ProductSearchPage(viewerDriver)
-    await search.open()
-    assert.equal(await textOf(viewerDriver, By.css('main h1')), 'Product search')
-  })
 })

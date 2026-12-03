@@ -9,7 +9,6 @@ import AppLayout from './components/layout/AppLayout'
 import Splash from './components/ui/Splash'
 import useT from './hooks/useT'
 import SalesOverviewPage from './pages/analytics/sales/SalesOverviewPage'
-import SearchPage from './pages/analytics/search/SearchPage'
 import CustomersPage from './pages/customers/CustomersPage'
 import DashboardPage from './pages/dashboard/DashboardPage'
 import EtlRunsPage from './pages/etl/EtlRunsPage'
@@ -65,14 +64,6 @@ export default function App() {
             element={
               <RequireRole path="/analytics/sales">
                 <SalesOverviewPage />
-              </RequireRole>
-            }
-          />
-          <Route
-            path="/analytics/search"
-            element={
-              <RequireRole path="/analytics/search">
-                <SearchPage />
               </RequireRole>
             }
           />

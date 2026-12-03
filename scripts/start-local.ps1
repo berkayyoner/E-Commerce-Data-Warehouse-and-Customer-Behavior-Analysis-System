@@ -3,7 +3,7 @@
     Starts the whole system on this machine: infrastructure containers, the five services and the React app.
 
 .DESCRIPTION
-    Reads the passwords from .env, starts Oracle, Redis and Elasticsearch with Docker Compose, then every service
+    Reads the passwords from .env, starts Oracle and Redis with Docker Compose, then every service
     from its jar (built first when -Build is given or a jar is missing) and the web app with its dev server on port 3000.
     Logs are written to the logs folder. Stop everything with stop-local.ps1.
 
@@ -33,9 +33,9 @@ Get-Content (Join-Path $root '.env') | Where-Object { $_ -match '^\s*[^#].*=' } 
     $settings[$key.Trim()] = $value.Trim()
 }
 
-Write-Host 'Starting Oracle, Redis and Elasticsearch...'
+Write-Host 'Starting Oracle and Redis...'
 Push-Location $root
-docker compose up -d oracle-db redis elasticsearch
+docker compose up -d oracle-db redis
 if ($LASTEXITCODE -ne 0) { throw 'Docker Compose could not start the containers.' }
 Pop-Location
 

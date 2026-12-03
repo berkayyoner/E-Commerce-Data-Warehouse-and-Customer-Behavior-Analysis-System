@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 
-import { searchApi, shopApi } from '../../api/resources'
+import { shopApi } from '../../api/resources'
 import Toasts from '../../components/ui/Toasts'
 import { ANALYST_USER, renderWithProviders } from '../../test-utils'
 import ProductsPage from './ProductsPage'
@@ -9,12 +9,6 @@ jest.mock('../../api/resources', () => ({
   shopApi: {
     products: { list: jest.fn(), create: jest.fn(), update: jest.fn(), remove: jest.fn() },
   },
-  searchApi: {
-    products: jest.fn(),
-    suggest: jest.fn(),
-    startReindex: jest.fn(),
-    reindexStatus: jest.fn(),
-  },
 }))
 
 const PRODUCTS = [
@@ -22,36 +16,18 @@ const PRODUCTS = [
   { id: 102, name: 'Blender', price: 89, category: 'Kitchen', brand: 'Mixwell' },
 ]
 
-const EMPTY_SEARCH = { content: [], total: 0, page: 0, size: 12, facets: { categories: [], brands: [], price: {} } }
-
 beforeEach(() => {
   shopApi.products.list.mockResolvedValue({ content: PRODUCTS, total: 2, page: 0, size: 20 })
   shopApi.products.create.mockResolvedValue({ id: 103 })
   shopApi.products.update.mockResolvedValue({})
   shopApi.products.remove.mockResolvedValue(undefined)
-  searchApi.products.mockResolvedValue(EMPTY_SEARCH)
-  searchApi.suggest.mockResolvedValue([])
 })
 
-test('the catalog starts selected and lists the products with their price', async () => {
+test('the catalog lists the products with their price', async () => {
   renderWithProviders(<ProductsPage />)
 
   expect(await screen.findByText('Kettle')).toBeInTheDocument()
-  expect(screen.getByRole('button', { name: 'Catalog' })).toHaveAttribute('aria-pressed', 'true')
-  expect(screen.getByRole('button', { name: 'Smart search' })).toHaveAttribute('aria-pressed', 'false')
   expect(screen.getByText('Brewmaster')).toBeInTheDocument()
-})
-
-test('the segmented control switches to the smart search and back', async () => {
-  renderWithProviders(<ProductsPage />)
-  await screen.findByText('Kettle')
-
-  fireEvent.click(screen.getByRole('button', { name: 'Smart search' }))
-  expect(screen.getByRole('button', { name: 'Smart search' })).toHaveAttribute('aria-pressed', 'true')
-  expect(await screen.findByRole('combobox', { name: 'Search products, categories or brands' })).toBeInTheDocument()
-
-  fireEvent.click(screen.getByRole('button', { name: 'Catalog' }))
-  expect(await screen.findByText('Kettle')).toBeInTheDocument()
 })
 
 test('the catalog search box is top left and the create button top right', async () => {

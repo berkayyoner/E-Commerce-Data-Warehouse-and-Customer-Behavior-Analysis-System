@@ -12,7 +12,7 @@ docker compose --profile gateway up -d gateway
 ## Kubernetes
 
 `deploy/k8s` is a kustomize project: `base/` holds the deployments, services, config maps, ingress, autoscalers and the
-nightly ETL job; `infrastructure/` has a single node Redis and Elasticsearch for development clusters; `overlays/`
+nightly ETL job; `infrastructure/` has a single node Redis for development clusters; `overlays/`
 holds the development and production settings.
 
 ```bash

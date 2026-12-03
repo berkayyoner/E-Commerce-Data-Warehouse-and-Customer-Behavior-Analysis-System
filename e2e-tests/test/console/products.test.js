@@ -5,10 +5,9 @@ const config = require('../../config')
 const { useBrowser } = require('../../support/browserSuite')
 const { signIn } = require('../../pages/SignInFlow')
 const { ProductsPage } = require('../../pages/ProductsPage')
-const { AppShell } = require('../../pages/AppShell')
 const { DataTable } = require('../../pages/DataTable')
 const { uniqueName } = require('../../support/testData')
-const { waitFor, waitForVisible, textOf, clearField } = require('../../support/waits')
+const { waitFor, waitForVisible, textOf } = require('../../support/waits')
 
 /** Parses a formatted price such as "TRY 1,234" (English) or "1.234 TL" (Turkish) into a number. */
 function priceValue(text) {
@@ -97,32 +96,5 @@ describe('Console: products (ADMIN)', function () {
     await products.waitForToast('error', 'This product appears in orders, so it cannot be deleted.')
     await table.waitForRowWith(usedProductName)
     await table.search('')
-  })
-
-  it('shows smart search results with a category facet, typeahead suggestions and a Turkish category label', async function () {
-    await products.selectView('Smart search')
-    await products.runSearch('kitchen')
-    const summary = await products.resultsSummaryText()
-    assert.match(summary, /products found/)
-    await waitFor(browser.driver, async () => (await products.facetCategoryNames()).length > 0, 'category facet values')
-
-    const box = await products.searchInput()
-    await clearField(box)
-    await box.sendKeys('zch')
-    await waitFor(browser.driver, async () => (await products.suggestionTexts()).length > 0, 'typeahead suggestions')
-    await clearField(box)
-
-    const shell = new AppShell(browser.driver)
-    await shell.chooseLanguage('tr')
-    try {
-      await products.runSearch('mutfak')
-      await waitFor(
-        browser.driver,
-        async () => (await products.facetCategoryNames()).includes('Ev ve Mutfak'),
-        'the Turkish category label "Ev ve Mutfak"',
-      )
-    } finally {
-      await shell.chooseLanguage('en')
-    }
   })
 })

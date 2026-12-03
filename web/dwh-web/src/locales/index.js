@@ -7,7 +7,6 @@ import enEtl from './en/etl.json'
 import enNavigation from './en/navigation.json'
 import enOrders from './en/orders.json'
 import enProducts from './en/products.json'
-import enSearch from './en/search.json'
 import enSegments from './en/segments.json'
 import enShop from './en/shop.json'
 import enUsers from './en/users.json'
@@ -22,7 +21,6 @@ import trEtl from './tr/etl.json'
 import trNavigation from './tr/navigation.json'
 import trOrders from './tr/orders.json'
 import trProducts from './tr/products.json'
-import trSearch from './tr/search.json'
 import trSegments from './tr/segments.json'
 import trShop from './tr/shop.json'
 import trUsers from './tr/users.json'
@@ -47,7 +45,6 @@ const locales = {
     orders: enOrders,
     segments: enSegments,
     analytics: enAnalytics,
-    search: enSearch,
   },
   tr: {
     common: trCommon,
@@ -63,7 +60,6 @@ const locales = {
     orders: trOrders,
     segments: trSegments,
     analytics: trAnalytics,
-    search: trSearch,
   },
 }
 

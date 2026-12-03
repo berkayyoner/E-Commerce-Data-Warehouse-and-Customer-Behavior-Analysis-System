@@ -16,7 +16,6 @@ data:
   OLTP_SCHEMA: DWH_OLTP
   REDIS_HOST: redis
   REDIS_PORT: "6379"
-  ELASTICSEARCH_URIS: http://elasticsearch:9200
   AUTH_ISSUER: https://api.dwh.example.com
   AUTH_ALLOWED_ORIGINS: https://dwh.example.com
   ETL_ALLOWED_ORIGINS: https://dwh.example.com

@@ -21,13 +21,6 @@ export const NAV_ITEMS = Object.freeze([
     roles: PAGE_ROLES,
     group: 'analytics',
   },
-  {
-    path: '/analytics/search',
-    icon: 'search',
-    labelKey: 'navigation.items.productSearch',
-    roles: PAGE_ROLES,
-    group: 'analytics',
-  },
 ])
 
 /** Roles allowed to open a path. An unknown path allows nobody. */

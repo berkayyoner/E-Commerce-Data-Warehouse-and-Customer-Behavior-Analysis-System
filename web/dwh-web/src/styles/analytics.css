@@ -1,5 +1,5 @@
 /*
- * Sales overview and product search. Every rule sits under .analytics-scope, so these classes never change the
+ * Sales overview. Every rule sits under .analytics-scope, so these classes never change the
  * operational pages that share the same names.
  */
 
@@ -381,205 +381,10 @@
   color: var(--color-text-muted) !important;
 }
 
-.analytics-scope .search-page {
-  gap: var(--space-4);
-}
-
-.analytics-scope .search-form {
-  position: relative;
-  display: grid;
-  gap: var(--space-2);
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.analytics-scope .search-field {
-  position: relative;
-  display: flex;
-  align-items: center;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
-  color: var(--color-text-muted);
-}
-
-.analytics-scope .search-field input {
-  flex: 1;
-  min-width: 0;
-  padding-left: 44px;
-  border: 0;
-  box-shadow: none;
-  background: transparent;
-  color: var(--color-text);
-}
-
-.analytics-scope .search-field input:focus {
-  outline: none;
-}
-
-.analytics-scope .search-field-icon {
-  position: absolute;
-  left: 14px;
-  pointer-events: none;
-}
-
-.analytics-scope .search-field .icon-button {
-  margin-right: 4px;
-}
-
-.analytics-scope .search-submit {
-  justify-self: stretch;
-}
-
-.analytics-scope .suggestions {
-  position: absolute;
-  z-index: 30;
-  top: calc(100% - 4px);
-  left: 0;
-  right: 0;
-  margin: 0;
-  padding: var(--space-1);
-  list-style: none;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
-  box-shadow: var(--shadow);
-}
-
-.analytics-scope .suggestion {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: 44px;
-  padding: 8px var(--space-3);
-  border-radius: var(--radius);
-  cursor: pointer;
-}
-
-.analytics-scope .suggestion.is-active,
-.analytics-scope .suggestion:hover {
-  background: var(--color-info-soft);
-}
-
-.analytics-scope .suggestion-type {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--color-text-muted);
-  white-space: nowrap;
-}
-
-.analytics-scope .search-layout {
-  display: grid;
-  gap: var(--space-4);
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.analytics-scope .facets {
-  display: grid;
-  gap: var(--space-4);
-  align-content: start;
-}
-
-.analytics-scope .facets-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.analytics-scope .facets-header h2 {
-  font-size: 1.05rem;
-  color: var(--color-primary);
-}
-
-.analytics-scope .facet-group {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  display: grid;
-  gap: var(--space-2);
-  min-width: 0;
-}
-
-.analytics-scope .facet-count {
-  color: var(--color-text-muted);
-  font-size: 0.85rem;
-}
-
 .analytics-scope .price-fields {
   display: grid;
   gap: var(--space-3);
   grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.analytics-scope .results-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-3);
-}
-
-.analytics-scope .results-toolbar .form-field {
-  min-width: 200px;
-}
-
-.analytics-scope .results-count {
-  margin: 0;
-  font-weight: 600;
-}
-
-.analytics-scope .results {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--space-3);
-}
-
-.analytics-scope .result {
-  display: grid;
-  gap: 4px;
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
-}
-
-.analytics-scope .result-name {
-  font-weight: 700;
-  color: var(--color-text);
-  overflow-wrap: anywhere;
-}
-
-.analytics-scope .result-category,
-.analytics-scope .result-brand {
-  font-size: 0.88rem;
-  color: var(--color-text-muted);
-}
-
-.analytics-scope .result-price {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--color-primary);
-}
-
-.analytics-scope .results-head {
-  display: none;
-}
-
-.analytics-scope .search-results-panel .search-pagination {
-  margin-top: var(--space-4);
-}
-
-.analytics-scope .search-pagination {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-3);
-  font-size: 0.9rem;
 }
 
 @media (min-width: 600px) {
@@ -627,60 +432,6 @@
   .analytics-scope .widget-wide {
     grid-column: 1 / -1;
   }
-
-  .analytics-scope .search-form {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .analytics-scope .search-submit {
-    justify-self: auto;
-  }
-}
-
-@media (min-width: 900px) {
-  .analytics-scope .search-layout {
-    grid-template-columns: 260px minmax(0, 1fr);
-    align-items: start;
-  }
-
-  .analytics-scope .results {
-    gap: 0;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
-    background: var(--color-surface);
-    overflow: hidden;
-  }
-
-  .analytics-scope .results-head,
-  .analytics-scope .result {
-    display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) minmax(0, 1.4fr) minmax(0, 1fr);
-    gap: var(--space-3);
-    align-items: center;
-    padding: 10px var(--space-4);
-    border: 0;
-    border-bottom: 1px solid var(--color-border);
-    border-radius: 0;
-    background: transparent;
-  }
-
-  .analytics-scope .results-head {
-    display: grid;
-    background: var(--color-surface-muted);
-    font-size: 0.76rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--color-primary);
-  }
-
-  .analytics-scope .result:hover {
-    background: var(--color-tint);
-  }
-
-  .analytics-scope .result-price {
-    text-align: right;
-  }
 }
 
 @media (min-width: 1024px) {
@@ -690,32 +441,6 @@
 }
 
 @media (max-width: 599px) {
-  .analytics-scope .results-head {
-    display: none;
-  }
-
-  .analytics-scope .result span {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--space-3);
-  }
-
-  .analytics-scope .result span::before {
-    content: attr(data-label);
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-  }
-
-  .analytics-scope .result-name {
-    display: block;
-  }
-
-  .analytics-scope .result-name::before {
-    content: none;
-  }
 
   .analytics-scope .price-fields {
     grid-template-columns: minmax(0, 1fr);
@@ -802,17 +527,13 @@
   background: var(--color-button);
   color: var(--color-on-button);
 }
-
-.analytics-scope .form-field label,
-.analytics-scope .facet-group legend {
+.analytics-scope .form-field label {
   font-size: 0.88rem;
   font-weight: 600;
   color: var(--color-text);
 }
-
 .analytics-scope .form-field input,
-.analytics-scope .form-field select,
-.analytics-scope .search-field input {
+.analytics-scope .form-field select {
   width: 100%;
   min-height: 44px;
   padding: 8px 12px;
@@ -820,10 +541,8 @@
   border-radius: var(--radius);
   background: var(--color-surface);
 }
-
 .analytics-scope .form-field input:focus,
-.analytics-scope .form-field select:focus,
-.analytics-scope .search-field:focus-within {
+.analytics-scope .form-field select:focus {
   outline: none;
   border-color: var(--color-accent);
   box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.25);
