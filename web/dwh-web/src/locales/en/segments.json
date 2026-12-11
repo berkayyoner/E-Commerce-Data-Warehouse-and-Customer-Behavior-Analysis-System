@@ -26,13 +26,24 @@
     "showChart": "Show as chart"
   },
   "grid": {
-    "title": "RFM heat grid",
-    "subtitle": "Rows are recency scores and columns are frequency scores. Each cell shows its number of customers.",
-    "caption": "Customers by recency score and frequency score",
+    "title": "RFM heat maps",
+    "subtitle": "The three scores give three maps. Each cell shows its number of customers; the totals around the map must match in all three.",
+    "caption": "Customers by {rows} and {columns}",
+    "faces": "Heat map",
+    "face": "{rows} by {columns}",
+    "letter": {
+      "recency": "R",
+      "frequency": "F",
+      "monetary": "M"
+    },
     "recency": "Recency score",
     "frequency": "Frequency score",
+    "monetary": "Monetary score",
+    "total": "Total",
     "empty": "No scored customers yet.",
-    "cell": "Recency {recency}, frequency {frequency}: {count} customers"
+    "cell": "{rows} {row}, {columns} {column}: {count} customers",
+    "consistent": "Check passed: all three maps hold the same {customers} customers and {revenue} revenue, and every score has the same totals in each map it appears in.",
+    "inconsistent": "The maps do not agree. Run the segmentation again."
   },
   "clusters": {
     "title": "K-Means clusters",
@@ -75,5 +86,37 @@
       "segment": "Segment",
       "cluster": "Cluster"
     }
+  },
+  "comparison": {
+    "title": "RFM segments against K-Means clusters",
+    "subtitle": "Each cell counts the customers that the rules put in the segment on the row and K-Means put in the cluster in the column. The marked cell is the largest of its column.",
+    "caption": "Customers by RFM segment and K-Means cluster",
+    "segment": "Segment",
+    "empty": "No comparison is available until a segmentation run has finished.",
+    "dominant": "The segment most of this cluster belongs to",
+    "legend": "A cluster is called a match for the customers who sit in its marked segment; the others disagree with their cluster.",
+    "agreement": "Agreement",
+    "agreementHint": "Customers who are in the marked segment of their cluster, as a share of all customers.",
+    "disagreeing": "Customers in a different segment",
+    "disagreeingHint": "Customers outside the marked segment of their cluster, out of all customers.",
+    "reverse": "Reverse agreement",
+    "reverseHint": "The same, starting from the segments: customers in the main cluster of their segment.",
+    "rand": "Adjusted Rand index",
+    "randHint": "1 means the two methods group the customers identically, about 0 means no more than chance.",
+    "nmi": "Normalized mutual information",
+    "nmiHint": "0 to 1: how much knowing the segment tells about the cluster.",
+    "silhouette": "Silhouette (K-Means)",
+    "silhouetteHint": "-1 to 1, measured on a sample: how clearly the clusters are separated. Higher is better."
+  },
+  "changes": {
+    "title": "Change since the previous run",
+    "empty": "No segmentation run has finished yet.",
+    "single": "Only one run has finished. Load new orders, refresh the warehouse and run the segmentation again to see the changes.",
+    "runs": "Run {previous} ({previousDate}) compared with run {latest} ({latestDate}).",
+    "segments": "RFM segments: before and after",
+    "clusters": "K-Means clusters: before and after",
+    "before": "Before",
+    "after": "After",
+    "change": "Change"
   }
 }

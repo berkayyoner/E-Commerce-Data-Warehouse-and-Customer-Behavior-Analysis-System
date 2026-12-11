@@ -50,8 +50,8 @@ export function formatDate(value, language) {
 }
 
 /** A number with at most one decimal, for averages such as 12.3 days. */
-export function formatDecimal(value, language) {
-  return new Intl.NumberFormat(localeFor(language), { maximumFractionDigits: 1 }).format(Number(value) || 0)
+export function formatDecimal(value, language, fractionDigits = 1) {
+  return new Intl.NumberFormat(localeFor(language), { maximumFractionDigits: fractionDigits }).format(Number(value) || 0)
 }
 
 /** A score with at most two decimals, for example a relevance score of 7.4312 shown as 7.43. */

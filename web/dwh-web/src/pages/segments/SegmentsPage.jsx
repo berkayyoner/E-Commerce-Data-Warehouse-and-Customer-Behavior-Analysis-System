@@ -6,14 +6,19 @@ import useRemoteData from '../../hooks/useRemoteData'
 import useT from '../../hooks/useT'
 import ClusterSection from './ClusterSection'
 import RfmHeatGrid from './RfmHeatGrid'
+import RunChanges from './RunChanges'
+import SegmentComparison from './SegmentComparison'
 import SegmentCustomers from './SegmentCustomers'
 import SegmentRevenueChart from './SegmentRevenueChart'
 import SegmentSummaryTable from './SegmentSummaryTable'
+import { GRID_FACES } from './rfmGrid'
 import { runMessage } from './runStatus'
 import useSegmentRun from './useSegmentRun'
 
 const loadSegments = () => segmentationApi.segments()
-const loadRfmGrid = () => segmentationApi.rfmGrid()
+const loadRfmGrids = () => Promise.all(GRID_FACES.map(({ rows, columns }) => segmentationApi.rfmGrid({ rows, columns })))
+const loadComparison = () => segmentationApi.comparison()
+const loadChanges = () => segmentationApi.changes()
 const loadClusters = () => segmentationApi.clusters()
 
 /**
@@ -25,7 +30,9 @@ export default function SegmentsPage() {
   const { isAdmin } = useRoles()
   const run = useSegmentRun()
   const segments = useRemoteData(loadSegments, run.finishedCount)
-  const grid = useRemoteData(loadRfmGrid, run.finishedCount)
+  const grid = useRemoteData(loadRfmGrids, run.finishedCount)
+  const comparison = useRemoteData(loadComparison, run.finishedCount)
+  const changes = useRemoteData(loadChanges, run.finishedCount)
   const clusters = useRemoteData(loadClusters, run.finishedCount)
   const status = run.pollFailed ? t('common.error.page') : runMessage(run.run, t, language)
 
@@ -48,6 +55,8 @@ export default function SegmentsPage() {
         <SegmentRevenueChart resource={segments} />
         <RfmHeatGrid resource={grid} />
         <ClusterSection resource={clusters} />
+        <SegmentComparison resource={comparison} />
+        <RunChanges resource={changes} />
       </div>
 
       <SegmentCustomers segments={segments} clusters={clusters} refreshToken={run.finishedCount} />

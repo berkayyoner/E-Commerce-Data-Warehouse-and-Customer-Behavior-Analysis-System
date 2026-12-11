@@ -75,7 +75,10 @@ export const shopApi = {
 
 export const segmentationApi = {
   segments: () => apiClients.segmentation.get('/api/segmentation/segments').then(body),
-  rfmGrid: () => apiClients.segmentation.get('/api/segmentation/rfm-grid').then(body),
+  rfmGrid: ({ rows, columns } = {}) =>
+    apiClients.segmentation.get('/api/segmentation/rfm-grid', { params: { rows, columns } }).then(body),
+  comparison: () => apiClients.segmentation.get('/api/segmentation/comparison').then(body),
+  changes: () => apiClients.segmentation.get('/api/segmentation/changes').then(body),
   clusters: () => apiClients.segmentation.get('/api/segmentation/clusters').then(body),
   customers: (query) =>
     apiClients.segmentation

@@ -9,6 +9,8 @@ jest.mock('../../api/resources', () => ({
   segmentationApi: {
     segments: jest.fn(),
     rfmGrid: jest.fn(),
+    comparison: jest.fn(),
+    changes: jest.fn(),
     clusters: jest.fn(),
     customers: jest.fn(),
     startRun: jest.fn(),
@@ -37,11 +39,53 @@ const SEGMENTS = [
   },
 ]
 
-const GRID = [
-  { recencyScore: 5, frequencyScore: 5, customers: 40, averageMonetary: 1000 },
-  { recencyScore: 3, frequencyScore: 2, customers: 12, averageMonetary: 200 },
-  { recencyScore: 1, frequencyScore: 1, customers: 7, averageMonetary: 50 },
+// Three groups of customers with their R, F and M scores; every map is built from the same groups.
+const SCORED_GROUPS = [
+  { scores: { RECENCY: 5, FREQUENCY: 5, MONETARY: 5 }, customers: 40, revenue: 40000 },
+  { scores: { RECENCY: 3, FREQUENCY: 2, MONETARY: 3 }, customers: 12, revenue: 2400 },
+  { scores: { RECENCY: 1, FREQUENCY: 1, MONETARY: 1 }, customers: 7, revenue: 350 },
 ]
+
+function gridFor(rows, columns) {
+  const cells = SCORED_GROUPS.map((group) => ({
+    rowScore: group.scores[rows],
+    columnScore: group.scores[columns],
+    customers: group.customers,
+    averageMonetary: group.revenue / group.customers,
+    totalRevenue: group.revenue,
+  }))
+  return { rows, columns, totalCustomers: 59, totalRevenue: 42750, cells }
+}
+
+const COMPARISON = {
+  segments: ['Champions', 'Lost'],
+  clusters: [
+    { clusterId: 0, label: 'Loyal big spenders' },
+    { clusterId: 1, label: 'Dormant' },
+  ],
+  counts: [
+    [150, 20],
+    [10, 120],
+  ],
+  dominantSegment: ['Champions', 'Lost'],
+  customers: 300,
+  agreeing: 270,
+  disagreeing: 30,
+  agreement: 0.9,
+  reverseAgreement: 0.88,
+  adjustedRand: 0.612,
+  normalizedMutualInfo: 0.55,
+  silhouette: 0.41,
+}
+
+const CHANGES = {
+  previous: { runId: 3, finishedAt: '2026-11-20T10:00:00Z', etlRunId: 1, customers: 900, chosenK: 3, silhouette: 0.4 },
+  latest: { runId: 4, finishedAt: '2026-12-01T10:00:00Z', etlRunId: 2, customers: 950, chosenK: 3, silhouette: 0.41 },
+  segments: [{ segment: 'Champions', previousCustomers: 100, currentCustomers: 130, previousRevenue: 50000, currentRevenue: 67600 }],
+  clusters: [
+    { label: 'Dormant', previousCustomers: 300, currentCustomers: 250, previousAverageMonetary: 90, currentAverageMonetary: 88 },
+  ],
+}
 
 const CLUSTERS = {
   clusters: [
@@ -99,7 +143,9 @@ const RUN_DONE = { ...RUN_RUNNING, status: 'SUCCESS', customersScored: 950, chos
 
 beforeEach(() => {
   segmentationApi.segments.mockResolvedValue(SEGMENTS)
-  segmentationApi.rfmGrid.mockResolvedValue(GRID)
+  segmentationApi.rfmGrid.mockImplementation(({ rows, columns }) => Promise.resolve(gridFor(rows, columns)))
+  segmentationApi.comparison.mockResolvedValue(COMPARISON)
+  segmentationApi.changes.mockResolvedValue(CHANGES)
   segmentationApi.clusters.mockResolvedValue(CLUSTERS)
   segmentationApi.customers.mockResolvedValue(CUSTOMERS)
   segmentationApi.startRun.mockResolvedValue(RUN_RUNNING)
@@ -136,35 +182,47 @@ test('the revenue per segment is drawn as bars and can be shown as a table', asy
 test('the RFM heat grid has one cell per score pair, with the customer counts printed in place', async () => {
   renderWithProviders(<SegmentsPage />)
 
-  const grid = await screen.findByRole('table', { name: 'Customers by recency score and frequency score' })
-  const rows = within(grid).getAllByRole('row').slice(1)
+  const grid = await screen.findByRole('table', { name: 'Customers by Recency score and Frequency score' })
+  const rows = within(grid).getAllByRole('row').slice(1, 6)
   const values = rows.map((row) => within(row).getAllByRole('cell').map((cell) => cell.textContent))
 
   expect(values).toEqual([
-    ['0', '0', '0', '0', '40'],
-    ['0', '0', '0', '0', '0'],
-    ['0', '12', '0', '0', '0'],
-    ['0', '0', '0', '0', '0'],
-    ['7', '0', '0', '0', '0'],
+    ['0', '0', '0', '0', '40', '40'],
+    ['0', '0', '0', '0', '0', '0'],
+    ['0', '12', '0', '0', '0', '12'],
+    ['0', '0', '0', '0', '0', '0'],
+    ['7', '0', '0', '0', '0', '7'],
   ])
-  expect(within(grid).getAllByRole('cell')).toHaveLength(25)
 })
 
-test('the heat grid has real headers for recency and frequency and shades by customer count', async () => {
+test('the heat grid has real headers for the scores and shades by customer count', async () => {
   renderWithProviders(<SegmentsPage />)
-  const grid = await screen.findByRole('table', { name: 'Customers by recency score and frequency score' })
+  const grid = await screen.findByRole('table', { name: 'Customers by Recency score and Frequency score' })
 
   expect(within(grid).getByRole('columnheader', { name: /Frequency score 3/ })).toBeInTheDocument()
   expect(within(grid).getByRole('rowheader', { name: /Recency score 5/ })).toBeInTheDocument()
 
-  const fullest = within(grid).getByRole('cell', { name: '40' })
-  const middle = within(grid).getByRole('cell', { name: '12' })
-  const smallest = within(grid).getByRole('cell', { name: '7' })
+  const fullest = within(grid).getAllByRole('cell', { name: '40' })[0]
+  const middle = within(grid).getAllByRole('cell', { name: '12' })[0]
+  const smallest = within(grid).getAllByRole('cell', { name: '7' })[0]
   const empty = within(grid).getAllByRole('cell', { name: '0' })[0]
   expect(fullest).toHaveClass('heat-4')
   expect(middle).toHaveClass('heat-2')
   expect(smallest).toHaveClass('heat-1')
   expect(empty).toHaveClass('heat-0')
+})
+
+test('the other faces of the heat map show the monetary score and the totals are checked', async () => {
+  renderWithProviders(<SegmentsPage />)
+  await screen.findByRole('table', { name: 'Customers by Recency score and Frequency score' })
+
+  fireEvent.click(screen.getByRole('button', { name: 'R by M' }))
+  expect(await screen.findByRole('table', { name: 'Customers by Recency score and Monetary score' })).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'F by M' }))
+  expect(await screen.findByRole('table', { name: 'Customers by Frequency score and Monetary score' })).toBeInTheDocument()
+
+  expect(segmentationApi.rfmGrid).toHaveBeenCalledWith({ rows: 'RECENCY', columns: 'MONETARY' })
+  expect(screen.getByText(/Check passed: all three maps hold the same 59 customers/)).toBeInTheDocument()
 })
 
 test('the clusters table lists each cluster and the elbow chart marks the chosen k', async () => {
@@ -277,7 +335,10 @@ test('a run is followed every three seconds and the results load again when it f
   expect(screen.getByRole('status')).toHaveTextContent('Segmentation run 9 finished. 950 customers were scored.')
   expect(segmentationApi.segments).toHaveBeenCalledTimes(2)
   expect(segmentationApi.clusters).toHaveBeenCalledTimes(2)
-  expect(segmentationApi.rfmGrid).toHaveBeenCalledTimes(2)
+  // Three heat maps are loaded on every refresh.
+  expect(segmentationApi.rfmGrid).toHaveBeenCalledTimes(6)
+  expect(segmentationApi.comparison).toHaveBeenCalledTimes(2)
+  expect(segmentationApi.changes).toHaveBeenCalledTimes(2)
   expect(segmentationApi.customers).toHaveBeenCalledTimes(2)
   expect(screen.getByRole('button', { name: 'Run segmentation' })).toBeEnabled()
 })
@@ -298,4 +359,37 @@ test('a run that is refused because one is already running says so in plain word
 
   expect(await screen.findByText('A segmentation run is already in progress.')).toBeInTheDocument()
   expect(segmentationApi.getRun).not.toHaveBeenCalled()
+})
+
+test('the comparison table counts customers per segment and cluster and reports the agreement', async () => {
+  renderWithProviders(<SegmentsPage />)
+
+  const table = await screen.findByRole('table', { name: 'Customers by RFM segment and K-Means cluster' })
+  const champions = within(table).getByText('Champions').closest('tr')
+  expect(within(champions).getAllByRole('cell').map((cell) => cell.textContent)).toEqual(['150', '20'])
+  expect(within(champions).getAllByRole('cell')[0]).toHaveClass('is-dominant')
+  expect(within(champions).getAllByRole('cell')[1]).not.toHaveClass('is-dominant')
+
+  const section = screen.getByRole('heading', { name: 'RFM segments against K-Means clusters' }).closest('section')
+  expect(within(section).getByText('90%')).toBeInTheDocument()
+  expect(within(section).getByText('30 / 300')).toBeInTheDocument()
+  expect(within(section).getByText('0.612')).toBeInTheDocument()
+  expect(within(section).getByText('0.41')).toBeInTheDocument()
+})
+
+test('the changes table shows the earlier and the later run with the difference', async () => {
+  renderWithProviders(<SegmentsPage />)
+
+  const table = await screen.findByRole('table', { name: 'RFM segments: before and after' })
+  const champions = within(table).getByText('Champions').closest('tr')
+  expect(within(champions).getAllByRole('cell').map((cell) => cell.textContent).slice(0, 3)).toEqual(['100', '130', '+30'])
+  const clusters = screen.getByRole('table', { name: 'K-Means clusters: before and after' })
+  expect(within(clusters).getByText('Dormant').closest('tr')).toHaveTextContent('-50')
+})
+
+test('the changes section explains what to do when only one run exists', async () => {
+  segmentationApi.changes.mockResolvedValue({ ...CHANGES, previous: null })
+  renderWithProviders(<SegmentsPage />)
+
+  expect(await screen.findByText(/Only one run has finished/)).toBeInTheDocument()
 })

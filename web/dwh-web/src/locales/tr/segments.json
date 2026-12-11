@@ -26,13 +26,24 @@
     "showChart": "Grafik olarak göster"
   },
   "grid": {
-    "title": "RFM ısı haritası",
-    "subtitle": "Satırlar son alışveriş puanını, sütunlar sıklık puanını gösterir. Her hücrede müşteri sayısı yazar.",
-    "caption": "Son alışveriş ve sıklık puanına göre müşteri sayısı",
+    "title": "RFM ısı haritaları",
+    "subtitle": "Üç puan üç harita verir. Her hücrede müşteri sayısı yazar; haritaların çevresindeki toplamlar üçünde de tutmalıdır.",
+    "caption": "{rows} ve {columns} puanına göre müşteri sayısı",
+    "faces": "Isı haritası",
+    "face": "{rows} - {columns}",
+    "letter": {
+      "recency": "R",
+      "frequency": "F",
+      "monetary": "M"
+    },
     "recency": "Son alışveriş puanı",
     "frequency": "Sıklık puanı",
+    "monetary": "Parasal değer puanı",
+    "total": "Toplam",
     "empty": "Henüz puanlanmış müşteri yok.",
-    "cell": "Son alışveriş {recency}, sıklık {frequency}: {count} müşteri"
+    "cell": "{rows} {row}, {columns} {column}: {count} müşteri",
+    "consistent": "Kontrol geçti: üç haritada da aynı {customers} müşteri ve {revenue} ciro var; her puan, göründüğü her haritada aynı toplamlara sahip.",
+    "inconsistent": "Haritalar birbirini tutmuyor. Segmentasyonu yeniden çalıştırın."
   },
   "clusters": {
     "title": "K-Means kümeleri",
@@ -75,5 +86,37 @@
       "segment": "Segment",
       "cluster": "Küme"
     }
+  },
+  "comparison": {
+    "title": "RFM segmentleri ve K-Means kümeleri",
+    "subtitle": "Her hücre, kuralların satırdaki segmente, K-Means'in sütundaki kümeye koyduğu müşterileri sayar. İşaretli hücre, sütunun en büyük hücresidir.",
+    "caption": "RFM segmentine ve K-Means kümesine göre müşteri sayısı",
+    "segment": "Segment",
+    "empty": "Bir segmentasyon çalıştırması bitene kadar karşılaştırma yok.",
+    "dominant": "Bu kümenin çoğunun ait olduğu segment",
+    "legend": "Bir kümenin eşleşen müşterileri, işaretli segmentinde yer alanlardır; diğerleri kümesiyle uyuşmaz.",
+    "agreement": "Uyum",
+    "agreementHint": "Kendi kümesinin işaretli segmentinde olan müşterilerin tüm müşterilere oranı.",
+    "disagreeing": "Farklı segmentte olan müşteriler",
+    "disagreeingHint": "Kümesinin işaretli segmentinin dışında kalan müşteriler, tüm müşteriler içinde.",
+    "reverse": "Ters uyum",
+    "reverseHint": "Aynı ölçü segmentlerden başlayarak: kendi segmentinin ana kümesinde olan müşteriler.",
+    "rand": "Düzeltilmiş Rand indeksi",
+    "randHint": "1 iki yöntemin müşterileri aynı gruplara ayırdığını, 0 civarı şanstan fazlası olmadığını gösterir.",
+    "nmi": "Normalize ortak bilgi",
+    "nmiHint": "0 ile 1 arası: segmenti bilmek kümeyi ne kadar belli eder.",
+    "silhouette": "Silüet (K-Means)",
+    "silhouetteHint": "-1 ile 1 arası, örnek üzerinde ölçülür: kümelerin ne kadar net ayrıldığı. Yüksek olan iyidir."
+  },
+  "changes": {
+    "title": "Önceki çalıştırmaya göre değişim",
+    "empty": "Henüz biten bir segmentasyon çalıştırması yok.",
+    "single": "Yalnızca bir çalıştırma bitti. Yeni siparişleri yükleyip ambarı yenileyin ve segmentasyonu yeniden çalıştırın; değişimi burada görürsünüz.",
+    "runs": "Çalıştırma {previous} ({previousDate}), çalıştırma {latest} ({latestDate}) ile karşılaştırıldı.",
+    "segments": "RFM segmentleri: önce ve sonra",
+    "clusters": "K-Means kümeleri: önce ve sonra",
+    "before": "Önce",
+    "after": "Sonra",
+    "change": "Değişim"
   }
 }

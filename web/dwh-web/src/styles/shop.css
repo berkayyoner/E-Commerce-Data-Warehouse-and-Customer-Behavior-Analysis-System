@@ -67,6 +67,77 @@
   color: var(--color-on-button);
 }
 
+.heat-grid tfoot th {
+  padding-right: var(--space-2);
+  font-size: 0.8rem;
+  color: var(--color-primary);
+}
+
+.heat-total {
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+
+.comparison-table {
+  max-width: none;
+}
+
+.comparison-table thead th {
+  font-size: 0.78rem;
+  line-height: 1.2;
+}
+
+.comparison-table tbody th {
+  width: auto;
+  min-width: 120px;
+  text-align: left;
+}
+
+.heat-cell.is-dominant {
+  box-shadow: inset 0 0 0 3px var(--color-accent);
+}
+
+.grid-check {
+  margin: var(--space-3) 0 0;
+  font-size: 0.9rem;
+  color: var(--color-success, var(--color-text-muted));
+}
+
+.grid-check.is-warning {
+  color: var(--color-danger, var(--color-text));
+  font-weight: 600;
+}
+
+.measure-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-4) 0 0;
+}
+
+.measure {
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.measure dt {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.measure dd {
+  margin: 0;
+}
+
+.measure dd:nth-of-type(1) {
+  font-size: 1.4rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
 /* ---------- segments ---------- */
 
 .segments-toolbar {
