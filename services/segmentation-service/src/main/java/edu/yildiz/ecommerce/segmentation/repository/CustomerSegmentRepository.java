@@ -13,7 +13,11 @@ import edu.yildiz.ecommerce.segmentation.model.CustomerMetrics;
 import edu.yildiz.ecommerce.segmentation.model.CustomerQuery;
 import edu.yildiz.ecommerce.segmentation.model.CustomerRow;
 import edu.yildiz.ecommerce.segmentation.model.PageResult;
-import edu.yildiz.ecommerce.segmentation.model.RfmGridCell;
+import edu.yildiz.ecommerce.segmentation.model.ScoreDimension;
+import edu.yildiz.ecommerce.segmentation.model.ScoreGrid;
+import edu.yildiz.ecommerce.segmentation.model.ScoreGridCell;
+import edu.yildiz.ecommerce.segmentation.model.SegmentClusterCount;
+import edu.yildiz.ecommerce.segmentation.model.SegmentHistoryRow;
 import edu.yildiz.ecommerce.segmentation.model.SegmentSummary;
 import edu.yildiz.ecommerce.segmentation.rfm.RfmSegments;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -73,7 +77,7 @@ public class CustomerSegmentRepository {
      */
     public long replaceScores(long runId, LocalDate asOfDate) {
         jdbc.update("DELETE FROM customer_segment");
-        String insert = INSERT_SCORED.formatted(RfmSegments.caseExpression("r_score", "f_score"));
+        String insert = INSERT_SCORED.formatted(RfmSegments.caseExpression("r_score", "f_score", "m_score"));
         return jdbc.update(insert, runId, Date.valueOf(asOfDate));
     }
 
@@ -135,17 +139,61 @@ public class CustomerSegmentRepository {
                         rs.getDouble("total_revenue")));
     }
 
-    public List<RfmGridCell> findRfmGrid() {
-        return jdbc.query("""
-                SELECT r_score, f_score, COUNT(*) AS customers, AVG(monetary) AS avg_monetary
+    /**
+     * The heat map of two scores. The column names come from the {@link ScoreDimension} enum, never from the
+     * request, so they can be put into the statement text.
+     */
+    public ScoreGrid findScoreGrid(ScoreDimension rows, ScoreDimension columns) {
+        List<ScoreGridCell> cells = jdbc.query("""
+                SELECT %1$s AS row_score, %2$s AS column_score, COUNT(*) AS customers,
+                       AVG(monetary) AS avg_monetary, SUM(monetary) AS total_revenue
                   FROM customer_segment
-                 GROUP BY r_score, f_score
-                 ORDER BY r_score, f_score""",
-                (rs, rowNum) -> new RfmGridCell(
-                        rs.getInt("r_score"),
-                        rs.getInt("f_score"),
+                 GROUP BY %1$s, %2$s
+                 ORDER BY %1$s, %2$s""".formatted(rows.column(), columns.column()),
+                (rs, rowNum) -> new ScoreGridCell(
+                        rs.getInt("row_score"),
+                        rs.getInt("column_score"),
                         rs.getLong("customers"),
-                        rs.getDouble("avg_monetary")));
+                        rs.getDouble("avg_monetary"),
+                        rs.getDouble("total_revenue")));
+        long customers = cells.stream().mapToLong(ScoreGridCell::customers).sum();
+        double revenue = cells.stream().mapToDouble(ScoreGridCell::totalRevenue).sum();
+        return new ScoreGrid(rows, columns, customers, revenue, cells);
+    }
+
+    /** Stores the size and value of every RFM segment of the run, so that later runs can be compared with it. */
+    public void saveSegmentHistory(long runId) {
+        jdbc.update("""
+                INSERT INTO rfm_segment_history (run_id, segment, customers, avg_monetary, total_revenue)
+                SELECT ?, rfm_segment, COUNT(*), AVG(monetary), SUM(monetary)
+                  FROM customer_segment
+                 GROUP BY rfm_segment""", runId);
+    }
+
+    public List<SegmentHistoryRow> findSegmentHistory(long runId) {
+        return jdbc.query("""
+                SELECT segment, customers, avg_monetary, total_revenue
+                  FROM rfm_segment_history
+                 WHERE run_id = ?""",
+                (rs, rowNum) -> new SegmentHistoryRow(
+                        rs.getString("segment"),
+                        rs.getLong("customers"),
+                        rs.getDouble("avg_monetary"),
+                        rs.getDouble("total_revenue")),
+                runId);
+    }
+
+    /** How many customers are in each pair of RFM segment and K-Means cluster. */
+    public List<SegmentClusterCount> findSegmentClusterCounts() {
+        return jdbc.query("""
+                SELECT rfm_segment, cluster_id, COUNT(*) AS customers
+                  FROM customer_segment
+                 WHERE cluster_id IS NOT NULL
+                 GROUP BY rfm_segment, cluster_id""",
+                (rs, rowNum) -> new SegmentClusterCount(
+                        rs.getString("rfm_segment"),
+                        rs.getInt("cluster_id"),
+                        rs.getLong("customers")));
     }
 
     /**

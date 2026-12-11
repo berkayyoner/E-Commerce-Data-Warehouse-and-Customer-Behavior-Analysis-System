@@ -179,6 +179,25 @@ public class SegmentationRunRepository {
                 runId);
     }
 
+    public void saveQuality(long runId, double silhouette, int sampleSize) {
+        jdbc.update("INSERT INTO segmentation_quality (run_id, silhouette, sample_size) VALUES (?, ?, ?)",
+                runId, silhouette, sampleSize);
+    }
+
+    public Optional<Double> findSilhouette(long runId) {
+        return firstValue(jdbc.queryForList("SELECT silhouette FROM segmentation_quality WHERE run_id = ?",
+                Double.class, runId));
+    }
+
+    /** The newest successful runs, newest first. */
+    public List<SegmentationRun> findLatestSuccessful(int count) {
+        return jdbc.query("""
+                SELECT * FROM segmentation_run
+                 WHERE status = 'SUCCESS'
+                 ORDER BY run_id DESC
+                 FETCH FIRST ? ROWS ONLY""", RUN_MAPPER, count);
+    }
+
     private static <T> Optional<T> firstValue(List<T> values) {
         return values.stream().filter(value -> value != null).findFirst();
     }

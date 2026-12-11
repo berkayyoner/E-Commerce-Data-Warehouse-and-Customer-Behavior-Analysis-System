@@ -10,6 +10,7 @@ import edu.yildiz.ecommerce.segmentation.algorithm.ClusterProfiler;
 import edu.yildiz.ecommerce.segmentation.algorithm.ElbowSelector;
 import edu.yildiz.ecommerce.segmentation.algorithm.FeatureScaler;
 import edu.yildiz.ecommerce.segmentation.algorithm.KMeans;
+import edu.yildiz.ecommerce.segmentation.algorithm.Silhouette;
 import edu.yildiz.ecommerce.segmentation.model.CustomerMetrics;
 import edu.yildiz.ecommerce.segmentation.model.ElbowPoint;
 import edu.yildiz.ecommerce.segmentation.repository.CustomerSegmentRepository;
@@ -18,8 +19,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * The work of one segmentation run: RFM scores for every customer, then K-Means for k = 2 to 8, the elbow rule to
- * pick k, and the labelled clusters. Any exception propagates to the caller, which marks the run as failed.
+ * The work of one segmentation run: RFM scores for every customer (and the size of every segment, kept for later comparison), then K-Means for k = 2 to 8, the elbow rule to
+ * pick k, the silhouette score of that choice, and the labelled clusters. Any exception propagates to the caller, which marks the run as failed.
  */
 @Component
 public class SegmentationJob {
@@ -43,7 +44,11 @@ public class SegmentationJob {
     }
 
     public Outcome execute(long runId, LocalDate asOfDate) {
-        long scored = transactions.execute(status -> customers.replaceScores(runId, asOfDate));
+        long scored = transactions.execute(status -> {
+            long customersScored = customers.replaceScores(runId, asOfDate);
+            customers.saveSegmentHistory(runId);
+            return customersScored;
+        });
         List<CustomerMetrics> metrics = customers.findMetrics(runId);
         if (metrics.size() < MIN_K) {
             throw new IllegalStateException("At least " + MIN_K + " customers are needed for clustering");
@@ -63,6 +68,8 @@ public class SegmentationJob {
         runs.saveElbow(runId, elbow);
 
         int chosenK = ElbowSelector.choose(elbow);
+        double silhouette = Silhouette.score(features, fits.get(chosenK).assignments(), chosenK);
+        runs.saveQuality(runId, silhouette, Math.min(features.length, Silhouette.DEFAULT_SAMPLE_SIZE));
         ClusterProfiler.Profiling profiling = ClusterProfiler.profile(raw, fits.get(chosenK).assignments(), chosenK);
         customers.updateClusters(metrics.stream().map(CustomerMetrics::key).toList(), profiling.assignments());
         runs.saveClusters(runId, profiling.clusters());

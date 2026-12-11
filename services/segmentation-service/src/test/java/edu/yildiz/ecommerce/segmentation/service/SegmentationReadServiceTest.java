@@ -20,11 +20,18 @@ import edu.yildiz.ecommerce.segmentation.model.CustomerQuery;
 import edu.yildiz.ecommerce.segmentation.model.CustomerRow;
 import edu.yildiz.ecommerce.segmentation.model.ElbowPoint;
 import edu.yildiz.ecommerce.segmentation.model.PageResult;
+import edu.yildiz.ecommerce.segmentation.model.RunChanges;
 import edu.yildiz.ecommerce.segmentation.model.RunStatus;
+import edu.yildiz.ecommerce.segmentation.model.ScoreDimension;
+import edu.yildiz.ecommerce.segmentation.model.ScoreGrid;
+import edu.yildiz.ecommerce.segmentation.model.SegmentClusterCount;
+import edu.yildiz.ecommerce.segmentation.model.SegmentComparison;
+import edu.yildiz.ecommerce.segmentation.model.SegmentHistoryRow;
 import edu.yildiz.ecommerce.segmentation.model.SegmentationRun;
 import edu.yildiz.ecommerce.segmentation.repository.CustomerSegmentRepository;
 import edu.yildiz.ecommerce.segmentation.repository.SegmentationRunRepository;
 import org.junit.jupiter.api.Test;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class SegmentationReadServiceTest {
 
@@ -42,7 +49,8 @@ class SegmentationReadServiceTest {
         when(runs.findLatestSuccessful()).thenReturn(Optional.empty());
 
         assertThat(service.segments()).isEmpty();
-        assertThat(service.rfmGrid()).isEmpty();
+        assertThat(service.rfmGrid(ScoreDimension.RECENCY, ScoreDimension.FREQUENCY).cells()).isEmpty();
+        assertThat(service.comparison().customers()).isZero();
         verify(customers, never()).findSegments();
     }
 
@@ -95,5 +103,86 @@ class SegmentationReadServiceTest {
         when(customers.findCustomers(12L, query)).thenReturn(expected);
 
         assertThat(service.customers(query)).isSameAs(expected);
+    }
+
+    @Test
+    void theHeatMapNeedsTwoDifferentScores() {
+        assertThatThrownBy(() -> service.rfmGrid(ScoreDimension.MONETARY, ScoreDimension.MONETARY))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void theHeatMapIsReadForTheRequestedScores() {
+        ScoreGrid grid = new ScoreGrid(ScoreDimension.RECENCY, ScoreDimension.MONETARY, 0, 0, List.of());
+        when(runs.findLatestSuccessful()).thenReturn(Optional.of(successfulRun(12, 4)));
+        when(customers.findScoreGrid(ScoreDimension.RECENCY, ScoreDimension.MONETARY)).thenReturn(grid);
+
+        assertThat(service.rfmGrid(ScoreDimension.RECENCY, ScoreDimension.MONETARY)).isSameAs(grid);
+    }
+
+    @Test
+    void theComparisonCountsCustomersPerSegmentAndClusterAndNamesTheDominantSegment() {
+        when(runs.findLatestSuccessful()).thenReturn(Optional.of(successfulRun(12, 2)));
+        when(runs.findClusters(12L)).thenReturn(List.of(
+                new ClusterProfile(0, "Active high value", 100, 5, 8, 400),
+                new ClusterProfile(1, "Dormant low value", 100, 60, 2, 50)));
+        when(runs.findSilhouette(12L)).thenReturn(Optional.of(0.41));
+        when(customers.findSegmentClusterCounts()).thenReturn(List.of(
+                new SegmentClusterCount("Champions", 0, 80),
+                new SegmentClusterCount("Loyal Customers", 0, 20),
+                new SegmentClusterCount("Lost", 1, 70),
+                new SegmentClusterCount("Champions", 1, 30)));
+
+        SegmentComparison comparison = service.comparison();
+
+        assertThat(comparison.segments()).containsExactly("Champions", "Loyal Customers", "Lost");
+        assertThat(comparison.counts()).isDeepEqualTo(new long[][] {{80, 30}, {20, 0}, {0, 70}});
+        assertThat(comparison.dominantSegment()).containsExactly("Champions", "Lost");
+        assertThat(comparison.customers()).isEqualTo(200);
+        assertThat(comparison.agreeing()).isEqualTo(150);
+        assertThat(comparison.disagreeing()).isEqualTo(50);
+        assertThat(comparison.agreement()).isEqualTo(0.75);
+        assertThat(comparison.silhouette()).isEqualTo(0.41);
+    }
+
+    @Test
+    void theChangesPutTheTwoNewestRunsSideBySide() {
+        when(runs.findLatestSuccessful(2)).thenReturn(List.of(successfulRun(12, 3), successfulRun(9, 3)));
+        when(customers.findSegmentHistory(9L)).thenReturn(List.of(
+                new SegmentHistoryRow("Champions", 100, 500, 50_000),
+                new SegmentHistoryRow("Lost", 300, 40, 12_000)));
+        when(customers.findSegmentHistory(12L)).thenReturn(List.of(
+                new SegmentHistoryRow("Champions", 130, 520, 67_600),
+                new SegmentHistoryRow("Lost", 250, 40, 10_000)));
+        when(runs.findClusters(9L)).thenReturn(List.of(new ClusterProfile(0, "Active high value", 100, 5, 8, 400)));
+        when(runs.findClusters(12L)).thenReturn(List.of(
+                new ClusterProfile(0, "Active high value", 140, 4, 9, 420),
+                new ClusterProfile(1, "Recent low spenders", 20, 3, 1, 30)));
+
+        RunChanges changes = service.changes();
+
+        assertThat(changes.previous().runId()).isEqualTo(9L);
+        assertThat(changes.latest().runId()).isEqualTo(12L);
+        assertThat(changes.segments()).extracting("segment", "previousCustomers", "currentCustomers")
+                .containsExactly(
+                        org.assertj.core.groups.Tuple.tuple("Champions", 100L, 130L),
+                        org.assertj.core.groups.Tuple.tuple("Lost", 300L, 250L));
+        assertThat(changes.clusters()).extracting("label", "previousCustomers", "currentCustomers")
+                .containsExactly(
+                        org.assertj.core.groups.Tuple.tuple("Active high value", 100L, 140L),
+                        org.assertj.core.groups.Tuple.tuple("Recent low spenders", 0L, 20L));
+    }
+
+    @Test
+    void theChangesHaveNoPreviousRunAfterTheFirstRun() {
+        when(runs.findLatestSuccessful(2)).thenReturn(List.of(successfulRun(12, 3)));
+        when(customers.findSegmentHistory(12L)).thenReturn(List.of(new SegmentHistoryRow("Lost", 10, 1, 10)));
+        when(runs.findClusters(12L)).thenReturn(List.of());
+
+        RunChanges changes = service.changes();
+
+        assertThat(changes.previous()).isNull();
+        assertThat(changes.segments()).hasSize(1);
+        assertThat(changes.segments().get(0).previousCustomers()).isZero();
     }
 }

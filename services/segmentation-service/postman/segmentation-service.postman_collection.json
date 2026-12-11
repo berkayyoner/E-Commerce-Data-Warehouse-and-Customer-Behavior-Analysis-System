@@ -256,11 +256,11 @@
       ]
     },
     {
-      "name": "RFM grid",
+      "name": "RFM grid (recency by frequency)",
       "request": {
         "method": "GET",
         "url": {
-          "raw": "{{segmentationUrl}}/api/segmentation/rfm-grid",
+          "raw": "{{segmentationUrl}}/api/segmentation/rfm-grid?rows=RECENCY&columns=FREQUENCY",
           "host": [
             "{{segmentationUrl}}"
           ],
@@ -268,6 +268,16 @@
             "api",
             "segmentation",
             "rfm-grid"
+          ],
+          "query": [
+            {
+              "key": "rows",
+              "value": "RECENCY"
+            },
+            {
+              "key": "columns",
+              "value": "FREQUENCY"
+            }
           ]
         }
       },
@@ -277,9 +287,162 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('The grid lists score cells', function () {",
+              "pm.test('The grid has score cells and totals', function () {",
               "  pm.response.to.have.status(200);",
-              "  pm.expect(pm.response.json()).to.be.an('array');",
+              "  var grid = pm.response.json();",
+              "  pm.expect(grid.rows).to.eql('RECENCY');",
+              "  pm.expect(grid.cells).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "RFM grid (recency by monetary)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{segmentationUrl}}/api/segmentation/rfm-grid?rows=RECENCY&columns=MONETARY",
+          "host": [
+            "{{segmentationUrl}}"
+          ],
+          "path": [
+            "api",
+            "segmentation",
+            "rfm-grid"
+          ],
+          "query": [
+            {
+              "key": "rows",
+              "value": "RECENCY"
+            },
+            {
+              "key": "columns",
+              "value": "MONETARY"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Every map holds the same customers', function () {",
+              "  pm.response.to.have.status(200);",
+              "  var grid = pm.response.json();",
+              "  var sum = grid.cells.reduce(function (total, cell) { return total + cell.customers; }, 0);",
+              "  pm.expect(sum).to.eql(grid.totalCustomers);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "RFM grid (frequency by monetary)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{segmentationUrl}}/api/segmentation/rfm-grid?rows=FREQUENCY&columns=MONETARY",
+          "host": [
+            "{{segmentationUrl}}"
+          ],
+          "path": [
+            "api",
+            "segmentation",
+            "rfm-grid"
+          ],
+          "query": [
+            {
+              "key": "rows",
+              "value": "FREQUENCY"
+            },
+            {
+              "key": "columns",
+              "value": "MONETARY"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Rows and columns are different scores', function () {",
+              "  pm.response.to.have.status(200);",
+              "  var grid = pm.response.json();",
+              "  pm.expect(grid.rows).to.not.eql(grid.columns);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "RFM segments against K-Means clusters",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{segmentationUrl}}/api/segmentation/comparison",
+          "host": [
+            "{{segmentationUrl}}"
+          ],
+          "path": [
+            "api",
+            "segmentation",
+            "comparison"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('The comparison has a table and agreement measures', function () {",
+              "  pm.response.to.have.status(200);",
+              "  var body = pm.response.json();",
+              "  pm.expect(body.counts).to.be.an('array');",
+              "  pm.expect(body.agreement).to.be.within(0, 1);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Changes since the previous run",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{segmentationUrl}}/api/segmentation/changes",
+          "host": [
+            "{{segmentationUrl}}"
+          ],
+          "path": [
+            "api",
+            "segmentation",
+            "changes"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('The changes list segments and clusters', function () {",
+              "  pm.response.to.have.status(200);",
+              "  var body = pm.response.json();",
+              "  pm.expect(body.segments).to.be.an('array');",
+              "  pm.expect(body.clusters).to.be.an('array');",
               "});"
             ]
           }

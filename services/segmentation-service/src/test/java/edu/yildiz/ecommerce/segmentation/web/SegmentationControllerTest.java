@@ -18,7 +18,11 @@ import edu.yildiz.ecommerce.segmentation.model.CustomerRow;
 import edu.yildiz.ecommerce.segmentation.model.CustomerSort;
 import edu.yildiz.ecommerce.segmentation.model.ElbowPoint;
 import edu.yildiz.ecommerce.segmentation.model.PageResult;
-import edu.yildiz.ecommerce.segmentation.model.RfmGridCell;
+import edu.yildiz.ecommerce.segmentation.model.RunChanges;
+import edu.yildiz.ecommerce.segmentation.model.ScoreDimension;
+import edu.yildiz.ecommerce.segmentation.model.ScoreGrid;
+import edu.yildiz.ecommerce.segmentation.model.ScoreGridCell;
+import edu.yildiz.ecommerce.segmentation.model.SegmentComparison;
 import edu.yildiz.ecommerce.segmentation.model.SegmentSummary;
 import edu.yildiz.ecommerce.segmentation.service.SegmentationReadService;
 import org.junit.jupiter.api.BeforeEach;
@@ -57,14 +61,61 @@ class SegmentationControllerTest {
     }
 
     @Test
-    void rfmGridAnswersTheCells() throws Exception {
-        when(service.rfmGrid()).thenReturn(List.of(new RfmGridCell(5, 4, 310, 455.0)));
+    void rfmGridAnswersTheCellsOfRecencyByFrequencyByDefault() throws Exception {
+        when(service.rfmGrid(ScoreDimension.RECENCY, ScoreDimension.FREQUENCY)).thenReturn(new ScoreGrid(
+                ScoreDimension.RECENCY, ScoreDimension.FREQUENCY, 310, 141_050.0,
+                List.of(new ScoreGridCell(5, 4, 310, 455.0, 141_050.0))));
 
         mvc.perform(get("/api/segmentation/rfm-grid"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].recencyScore").value(5))
-                .andExpect(jsonPath("$[0].frequencyScore").value(4))
-                .andExpect(jsonPath("$[0].customers").value(310));
+                .andExpect(jsonPath("$.rows").value("RECENCY"))
+                .andExpect(jsonPath("$.columns").value("FREQUENCY"))
+                .andExpect(jsonPath("$.totalCustomers").value(310))
+                .andExpect(jsonPath("$.cells[0].rowScore").value(5))
+                .andExpect(jsonPath("$.cells[0].columnScore").value(4))
+                .andExpect(jsonPath("$.cells[0].customers").value(310));
+    }
+
+    @Test
+    void rfmGridTakesTheScoresFromTheRequest() throws Exception {
+        when(service.rfmGrid(ScoreDimension.FREQUENCY, ScoreDimension.MONETARY)).thenReturn(new ScoreGrid(
+                ScoreDimension.FREQUENCY, ScoreDimension.MONETARY, 0, 0, List.of()));
+
+        mvc.perform(get("/api/segmentation/rfm-grid").param("rows", "F").param("columns", "monetary"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rows").value("FREQUENCY"))
+                .andExpect(jsonPath("$.columns").value("MONETARY"));
+    }
+
+    @Test
+    void rfmGridRefusesAnUnknownScore() throws Exception {
+        mvc.perform(get("/api/segmentation/rfm-grid").param("rows", "price"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void comparisonAnswersTheTableAndTheMeasures() throws Exception {
+        when(service.comparison()).thenReturn(new SegmentComparison(
+                List.of("Champions", "Lost"),
+                List.of(new SegmentComparison.ClusterRef(0, "Active high value")),
+                new long[][] {{80}, {20}}, List.of("Champions"), 100, 80, 20, 0.8, 0.8, 0.5, 0.4, 0.33));
+
+        mvc.perform(get("/api/segmentation/comparison"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.segments[0]").value("Champions"))
+                .andExpect(jsonPath("$.counts[0][0]").value(80))
+                .andExpect(jsonPath("$.disagreeing").value(20))
+                .andExpect(jsonPath("$.adjustedRand").value(0.5))
+                .andExpect(jsonPath("$.silhouette").value(0.33));
+    }
+
+    @Test
+    void changesAnswerTheTwoRunsAndTheirDifferences() throws Exception {
+        when(service.changes()).thenReturn(new RunChanges(null, null, List.of(), List.of()));
+
+        mvc.perform(get("/api/segmentation/changes"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.segments").isArray());
     }
 
     @Test

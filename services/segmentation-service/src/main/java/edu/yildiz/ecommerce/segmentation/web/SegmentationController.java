@@ -6,7 +6,10 @@ import edu.yildiz.ecommerce.segmentation.model.ClusterOverview;
 import edu.yildiz.ecommerce.segmentation.model.CustomerQuery;
 import edu.yildiz.ecommerce.segmentation.model.CustomerRow;
 import edu.yildiz.ecommerce.segmentation.model.PageResult;
-import edu.yildiz.ecommerce.segmentation.model.RfmGridCell;
+import edu.yildiz.ecommerce.segmentation.model.RunChanges;
+import edu.yildiz.ecommerce.segmentation.model.ScoreDimension;
+import edu.yildiz.ecommerce.segmentation.model.ScoreGrid;
+import edu.yildiz.ecommerce.segmentation.model.SegmentComparison;
 import edu.yildiz.ecommerce.segmentation.model.SegmentSummary;
 import edu.yildiz.ecommerce.segmentation.service.SegmentationReadService;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -29,9 +32,21 @@ public class SegmentationController {
         return service.segments();
     }
 
+    /** A heat map of two scores; recency by frequency unless the request names others, for example rows=R&columns=M. */
     @GetMapping("/rfm-grid")
-    public List<RfmGridCell> rfmGrid() {
-        return service.rfmGrid();
+    public ScoreGrid rfmGrid(@RequestParam(defaultValue = "recency") String rows,
+                             @RequestParam(defaultValue = "frequency") String columns) {
+        return service.rfmGrid(ScoreDimension.parse(rows), ScoreDimension.parse(columns));
+    }
+
+    @GetMapping("/comparison")
+    public SegmentComparison comparison() {
+        return service.comparison();
+    }
+
+    @GetMapping("/changes")
+    public RunChanges changes() {
+        return service.changes();
     }
 
     @GetMapping("/clusters")
