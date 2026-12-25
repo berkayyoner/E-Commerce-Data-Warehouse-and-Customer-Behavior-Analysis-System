@@ -47,7 +47,7 @@ final class RegisteredClients {
         }
     }
 
-    /** A service that acts without a user, for example the scheduler that starts nightly ETL runs. */
+    /** A service that acts without a user, for example the bootstrap container that starts the first ETL run. */
     private static RegisteredClient serviceClient(String secret, PasswordEncoder passwordEncoder) {
         return RegisteredClient.withId(UUID.nameUUIDFromBytes(ETL_SCHEDULER.getBytes()).toString())
                 .clientId(ETL_SCHEDULER)
