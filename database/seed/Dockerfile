@@ -27,6 +27,7 @@ COPY --from=benchbase /opt/benchbase /opt/benchbase
 COPY benchbase/tpcc_oracle.xml /seed/tpcc_oracle.xml
 COPY enrichment/01_enrich_oltp.sql /seed/01_enrich_oltp.sql
 COPY enrichment/02_enrich_new_orders.sql /seed/02_enrich_new_orders.sql
+COPY enrichment/03_add_warehouse.sql /seed/03_add_warehouse.sql
 COPY seed/seed.sh /seed/seed.sh
 RUN chmod +x /seed/seed.sh
 

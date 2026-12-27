@@ -4,6 +4,8 @@
 #
 # With SEED_MODE=batch it adds a new batch of orders to a loaded database instead: BenchBase runs its transaction
 # workload again (BATCH_SECONDS) and the new orders are dated after the existing ones (BATCH_DAYS days).
+#
+# With SEED_MODE=warehouse it adds one complete warehouse with its own customers, stock and orders (BATCH_DAYS days).
 set -euo pipefail
 
 DB_HOST="${DB_HOST:-oracle-db}"
@@ -47,6 +49,17 @@ if [ "$SEED_MODE" = "batch" ]; then
     sed -e "s|@BATCH_DAYS@|${BATCH_DAYS}|" /seed/02_enrich_new_orders.sql > /tmp/02_enrich_new_orders.sql
     "$SQL" -S "$CONNECT" @/tmp/02_enrich_new_orders.sql
     echo "The batch is loaded."
+    exit 0
+fi
+
+if [ "$SEED_MODE" = "warehouse" ]; then
+    if [ "$LOADED" = false ]; then
+        echo "There is no loaded OLTP data to add a warehouse to. Run the initial load first."
+        exit 1
+    fi
+    echo "Adding a new warehouse with its customers, stock and orders..."
+    sed -e "s|@BATCH_DAYS@|${BATCH_DAYS}|" /seed/03_add_warehouse.sql > /tmp/03_add_warehouse.sql
+    "$SQL" -S "$CONNECT" @/tmp/03_add_warehouse.sql
     exit 0
 fi
 
